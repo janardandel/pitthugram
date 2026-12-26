@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay for your plan — Pitthugram</title>
+    <meta name="description" content="Pay for your Pitthugram plan. Use the email and phone number you registered with.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <style>
+        .setup-page {
+            min-height: calc(100vh - 72px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5rem 1.5rem 4rem;
+            background: var(--bg-base);
+            position: relative;
+            overflow: hidden;
+        }
+        .setup-page::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(244,0,9,0.07) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .setup-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            max-width: 900px;
+            width: 100%;
+            align-items: center;
+        }
+        .setup-left h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+        .setup-left h1 span { color: var(--primary); }
+        .setup-left p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+        }
+        .setup-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--primary-light);
+            border: 1px solid rgba(244,0,9,0.25);
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 0.35rem 0.875rem;
+            border-radius: 100px;
+            margin-bottom: 1.25rem;
+        }
+        .trust-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .trust-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        .trust-list li i {
+            color: var(--success);
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .setup-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+        .setup-card h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.375rem;
+        }
+        .setup-card .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 1.75rem;
+        }
+        .form-group {
+            margin-bottom: 1.125rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.375rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .input-icon-wrap {
+            position: relative;
+        }
+        .input-icon-wrap i {
+            position: absolute;
+            left: 0.875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+            pointer-events: none;
+        }
+        .input-icon-wrap input {
+            width: 100%;
+            padding: 0.75rem 0.875rem 0.75rem 2.5rem;
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: var(--transition);
+            box-sizing: border-box;
+        }
+        .input-icon-wrap input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(244,0,9,0.12);
+        }
+        .input-icon-wrap input::placeholder {
+            color: var(--text-muted);
+        }
+        .setup-submit {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            font-family: inherit;
+            margin-top: 0.5rem;
+        }
+        .setup-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        .setup-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .required-note {
+            font-size: 0.775rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+        .required-note span { color: var(--primary); }
+        .field-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.375rem;
+        }
+        .field-label-row label {
+            margin-bottom: 0;
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .field-label-row .req {
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .success-state {
+            display: none;
+            text-align: center;
+            padding: 1rem 0;
+        }
+        .success-state .check-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(34,197,94,0.12);
+            border: 2px solid var(--success);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            color: var(--success);
+            font-size: 1.75rem;
+        }
+        .success-state h3 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        .success-state p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-decoration: none;
+            margin-top: 1.5rem;
+            transition: var(--transition);
+        }
+        .back-link:hover { color: var(--text-primary); }
+        @media (max-width: 900px) {
+            .setup-wrapper {
+                display: flex;
+                flex-direction: column;
+                gap: 2.5rem;
+            }
+            .setup-card {
+                order: 1;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 2rem 1.5rem;
+            }
+            .setup-left {
+                order: 2;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .setup-left h1 { font-size: 1.85rem; }
+            .setup-page { padding: 3.5rem 1.25rem 3rem; }
+        }
+        .input-icon-wrap select, .plain-input {
+            width: 100%; padding: 0.75rem 0.875rem 0.75rem 2.5rem; background: var(--bg-base); border: 1px solid var(--border);
+            border-radius: var(--radius-md, 10px); color: var(--text-primary); font-family: inherit; font-size: 0.95rem; appearance: none;
+        }
+        .plain-input { padding-left: 0.875rem; }
+        .input-icon-wrap select:focus, .plain-input:focus { outline: none; border-color: var(--primary); }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .step-title { font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.08em; margin: 1.5rem 0 0.75rem; }
+        .price-line { font-size: 1.05rem; font-weight: 700; margin: 0.5rem 0 1.25rem; }
+        .optional { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; text-transform: none; letter-spacing: 0; }
+        @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<header class="navbar">
+    <div class="container nav-inner">
+        <a href="index.html" class="logo">
+            <img src="logo.png" alt="Pitthugram">
+        </a>
+        <nav class="nav-links">
+            <a href="index.html#how-it-works">How it Works</a>
+            <a href="index.html#benefits">Benefits</a>
+            <a href="index.html#pricing">Pricing</a>
+            <a href="index.html#about">About</a>
+        </nav>
+        <div class="nav-actions">
+            <a href="trial.html" class="btn btn-primary">Start Free Trial</a>
+        </div>
+        <button class="hamburger" id="hamburger" aria-label="Open menu">
+            <i class="ph ph-list"></i>
+        </button>
+    </div>
+</header>
+
+<!-- ── Mobile Nav ── -->
+<div class="mobile-nav" id="mobileNav">
+    <div class="mobile-nav-header">
+        <a href="index.html" class="logo"><img src="logo.png" alt="Pitthugram" style="height:34px;"></a>
+        <button class="mobile-close" id="mobileClose"><i class="ph ph-x"></i></button>
+    </div>
+    <nav class="mobile-nav-links">
+        <a href="index.html#how-it-works">How it Works</a>
+        <a href="index.html#benefits">Benefits</a>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="index.html#about">About</a>
+    </nav>
+    <div class="mobile-nav-actions">
+        <a href="trial.html" class="btn btn-primary" style="justify-content:center;">Start Free Trial</a>
+    </div>
+</div>
+
+<!-- ── Setup Page ── -->
+<!-- ── Pay page (desk.classes.institute checks the email and phone, then Razorpay takes the payment) ── -->
+<main class="setup-page" id="pay">
+    <div class="setup-wrapper">
+
+        <div class="setup-left">
+            <div class="setup-badge">
+                <i class="ph-fill ph-credit-card"></i> Pay for your plan
+            </div>
+            <h1>Keep your institute <span>running on Pitthugram</span></h1>
+            <p>Use the email and phone number you registered with. When both match, you go to Razorpay to pay securely.</p>
+            <ul class="trust-list">
+                <li><i class="ph-fill ph-check-circle"></i> Pay by UPI, card or net banking (Razorpay)</li>
+                <li><i class="ph-fill ph-check-circle"></i> Your plan turns on as soon as the payment is confirmed</li>
+                <li><i class="ph-fill ph-check-circle"></i> The invoice is emailed to you</li>
+                <li><i class="ph-fill ph-check-circle"></i> Questions? <a href="mailto:support@pitthugram.com" style="color:var(--primary);">support@pitthugram.com</a></li>
+            </ul>
+        </div>
+
+        <div class="setup-card">
+            <h2>Pay for your plan</h2>
+            <p class="price-line" id="priceLine"></p>
+
+            <div id="payForm">
+                <p class="required-note">All fields marked <span>*</span> are mandatory.</p>
+                <div class="step-title">1. Your registered details</div>
+                <div class="form-group">
+                    <div class="field-label-row">
+                        <label for="email">Registered email</label>
+                        <span class="req">*</span>
+                    </div>
+                    <div class="input-icon-wrap">
+                        <i class="ph ph-envelope-simple"></i>
+                        <input type="email" id="email" placeholder="you@institute.com" required autocomplete="email">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="field-label-row">
+                        <label for="phone">Registered phone number</label>
+                        <span class="req">*</span>
+                    </div>
+                    <div class="input-icon-wrap">
+                        <i class="ph ph-phone"></i>
+                        <input type="tel" id="phone" placeholder="e.g. 9876543210" required autocomplete="tel">
+                    </div>
+                </div>
+                <div class="step-title">2. Details for the invoice</div>
+                <div class="form-group">
+                    <div class="field-label-row">
+                        <label for="legalName">Name on the invoice</label>
+                        <span class="req">*</span>
+                    </div>
+                    <div class="input-icon-wrap">
+                        <i class="ph ph-buildings"></i>
+                        <input type="text" id="legalName" placeholder="e.g. Excel Coaching Centre" required autocomplete="organization">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="field-label-row">
+                        <label for="address">Billing address</label>
+                        <span class="req">*</span>
+                    </div>
+                    <div class="input-icon-wrap">
+                        <i class="ph ph-map-pin"></i>
+                        <input type="text" id="address" placeholder="Building, street, area" required autocomplete="street-address">
+                    </div>
+                </div>
+                <div class="two-col">
+                <div class="form-group">
+                    <div class="field-label-row">
+                        <label for="city">City</label>
+                        <span class="req">*</span>
+                    </div>
+                    <div class="input-icon-wrap">
+                        <i class="ph ph-map-trifold"></i>
+                        <input type="text" id="city" placeholder="e.g. Noida" required autocomplete="address-level2">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="field-label-row">
+                        <label for="pincode">PIN code</label>
+                        <span class="req">*</span>
+                    </div>
+                    <div class="input-icon-wrap">
+                        <i class="ph ph-hash"></i>
+                        <input type="text" id="pincode" placeholder="6 digits" required autocomplete="postal-code">
+                    </div>
+                </div>
+                </div>
+                <div class="form-group">
+                    <div class="field-label-row"><label for="state">State</label><span class="req">*</span></div>
+                    <div class="input-icon-wrap">
+                        <i class="ph ph-flag"></i>
+                        <select id="state" required>
+                            <option value="">Choose your state</option>
+                            <option>Andaman and Nicobar Islands</option>
+                            <option>Andhra Pradesh</option>
+                            <option>Arunachal Pradesh</option>
+                            <option>Assam</option>
+                            <option>Bihar</option>
+                            <option>Chandigarh</option>
+                            <option>Chhattisgarh</option>
+                            <option>Dadra and Nagar Haveli and Daman and Diu</option>
+                            <option>Delhi</option>
+                            <option>Goa</option>
+                            <option>Gujarat</option>
+                            <option>Haryana</option>
+                            <option>Himachal Pradesh</option>
+                            <option>Jammu and Kashmir</option>
+                            <option>Jharkhand</option>
+                            <option>Karnataka</option>
+                            <option>Kerala</option>
+                            <option>Ladakh</option>
+                            <option>Lakshadweep</option>
+                            <option>Madhya Pradesh</option>
+                            <option>Maharashtra</option>
+                            <option>Manipur</option>
+                            <option>Meghalaya</option>
+                            <option>Mizoram</option>
+                            <option>Nagaland</option>
+                            <option>Odisha</option>
+                            <option>Puducherry</option>
+                            <option>Punjab</option>
+                            <option>Rajasthan</option>
+                            <option>Sikkim</option>
+                            <option>Tamil Nadu</option>
+                            <option>Telangana</option>
+                            <option>Tripura</option>
+                            <option>Uttar Pradesh</option>
+                            <option>Uttarakhand</option>
+                            <option>West Bengal</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="field-label-row">
+                        <label for="gstin">GSTIN</label>
+                        <span class="optional">optional</span>
+                    </div>
+                    <div class="input-icon-wrap">
+                        <i class="ph ph-receipt"></i>
+                        <input type="text" id="gstin" placeholder="Only if your institute has one">
+                    </div>
+                </div>
+
+                <div id="cfCheck" style="margin:1.25rem 0;display:flex;justify-content:center;"></div>
+
+                <button type="button" class="setup-submit" id="paySubmit">
+                    Check and pay <i class="ph ph-arrow-right"></i>
+                </button>
+                <p id="payError" role="alert" style="display:none;color:#e53e3e;margin-top:0.75rem;font-size:0.9rem;text-align:center;"></p>
+
+                <p style="font-size:0.8rem;color:var(--text-secondary,#888);text-align:center;margin-top:1rem;line-height:1.5;">
+                    By continuing, you agree to our
+                    <a href="terms-of-service.html" style="color:var(--primary);text-decoration:underline;">Terms of Service</a>
+                    and
+                    <a href="privacy-policy.html" style="color:var(--primary);text-decoration:underline;">Privacy Policy</a>.
+                </p>
+            </div>
+
+            <a href="index.html" class="back-link" id="backLink">
+                <i class="ph ph-arrow-left"></i> Back to main site
+            </a>
+        </div>
+
+    </div>
+</main>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <a href="index.html" class="logo" style="margin-bottom:1rem;">
+                    <img src="logo.png" alt="Pitthugram" style="height:36px;">
+                </a>
+                <p>The technology backbone for India's best coaching institutes.</p>
+                <div class="social-links">
+                    <a href="#"><i class="ph-fill ph-facebook-logo"></i></a>
+                    <a href="#"><i class="ph-fill ph-twitter-logo"></i></a>
+                    <a href="#"><i class="ph-fill ph-instagram-logo"></i></a>
+                    <a href="#"><i class="ph-fill ph-linkedin-logo"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <a href="index.html#about">About Us</a>
+                <a href="privacy-policy.html">Privacy Policy</a>
+                <a href="terms-of-service.html">Terms of Service</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Pitthugram. All rights reserved. | Assotech Business Cresterra, Upper Ground Floor, Tower 2, Plot No 22, Sector 135, Noida, Uttar Pradesh 201301</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+const hamburger = document.getElementById('hamburger'), mobileNav = document.getElementById('mobileNav'), mobileClose = document.getElementById('mobileClose');
+hamburger.addEventListener('click', () => mobileNav.classList.add('open'));
+mobileClose.addEventListener('click', () => mobileNav.classList.remove('open'));
+mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileNav.classList.remove('open')));
+
+// Desk checks that the email AND the phone match a registration, then gives back the Razorpay payment page
+const DESK = 'https://desk.classes.institute';
+const $ = (id) => document.getElementById(id);
+const showError = (text) => { $('payError').textContent = text; $('payError').style.display = text ? 'block' : 'none'; };
+let widget = null, token = '';
+async function start() {
+  try {
+    const o = await (await fetch(DESK + '/api/pay/options')).json();
+    if (!o.open) { $('paySubmit').disabled = true; showError('Payments are not open just now. Please write to support@pitthugram.com.'); return; }
+    $('priceLine').textContent = 'Rs ' + Number(o.rupees).toLocaleString('en-IN') + (o.label ? ' ' + o.label : '');
+    // the Turnstile script loads on its own time: wait for it (up to 20 seconds)
+    for (let i = 0; i < 80 && typeof window.turnstile?.render !== 'function'; i++) await new Promise((r) => setTimeout(r, 250));
+    if (typeof window.turnstile?.render !== 'function') { showError('The security check did not load. Please reload the page.'); return; }
+    widget = turnstile.render('#cfCheck', { sitekey: o.siteKey, theme: 'dark', callback: (t) => { token = t; }, 'expired-callback': () => { token = ''; } });
+  } catch { $('paySubmit').disabled = true; showError('This page could not reach our payment service. Please try again later.'); }
+}
+$('paySubmit').addEventListener('click', async () => {
+  showError('');
+  const v = (id) => $(id).value.trim();
+  const body = { email: v('email'), phone: v('phone'), legalName: v('legalName'), address: v('address'), city: v('city'), pincode: v('pincode'), state: v('state'), gstin: v('gstin'), captcha: token };
+  if (!body.email || !body.phone) return showError('Enter your registered email and phone number.');
+  if (!body.legalName || !body.address || !body.city || !body.pincode || !body.state) return showError('Fill in the details for the invoice.');
+  if (!token) return showError('Please complete the security check.');
+  const button = $('paySubmit'); button.disabled = true; button.textContent = 'Checking...';
+  try {
+    const r = await fetch(DESK + '/api/pay/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.url && d.url.startsWith('https://')) { button.textContent = 'Opening Razorpay...'; window.location.href = d.url; return; }
+    showError(d.error || 'Something went wrong. Please try again.');
+  } catch { showError('Could not reach our payment service. Please check your connection and try again.'); }
+  button.disabled = false; button.innerHTML = 'Check and pay <i class="ph ph-arrow-right"></i>';
+  token = ''; if (widget !== null) turnstile.reset(widget);
+});
+start();
+</script>
+</body>
+</html>
